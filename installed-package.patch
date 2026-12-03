@@ -1,0 +1,62 @@
+diff -ru a/dist/cjs/modules/usePressEvents/PressResponder.js b/dist/cjs/modules/usePressEvents/PressResponder.js
+--- a/dist/cjs/modules/usePressEvents/PressResponder.js	2026-12-03 12:13:35.160518743 +0530
++++ b/dist/cjs/modules/usePressEvents/PressResponder.js	2026-12-03 12:13:35.219160498 +0530
+@@ -63,13 +63,15 @@
+ var getElementType = element => element.tagName.toLowerCase();
+ var isActiveSignal = signal => signal === RESPONDER_ACTIVE_PRESS_START || signal === RESPONDER_ACTIVE_LONG_PRESS_START;
+ var isButtonRole = element => getElementRole(element) === 'button';
++var SPACE_ACTIVATED_ROLES = new Set(['button', 'checkbox', 'radio', 'switch', 'tab']);
++var isSpaceActivatedRole = element => SPACE_ACTIVATED_ROLES.has(getElementRole(element));
+ var isPressStartSignal = signal => signal === RESPONDER_INACTIVE_PRESS_START || signal === RESPONDER_ACTIVE_PRESS_START || signal === RESPONDER_ACTIVE_LONG_PRESS_START;
+ var isTerminalSignal = signal => signal === RESPONDER_TERMINATED || signal === RESPONDER_RELEASE;
+ var isValidKeyPress = event => {
+   var key = event.key,
+     target = event.target;
+   var isSpacebar = key === ' ' || key === 'Spacebar';
+-  var isButtonish = getElementType(target) === 'button' || isButtonRole(target);
++  var isButtonish = getElementType(target) === 'button' || isSpaceActivatedRole(target);
+   return key === 'Enter' || isSpacebar && isButtonish;
+ };
+ var DEFAULT_LONG_PRESS_DELAY_MS = 450; // 500 - 50
+@@ -248,9 +250,7 @@
+             document.addEventListener('keyup', keyupHandler);
+           }
+           var isSpacebarKey = key === ' ' || key === 'Spacebar';
+-          var role = getElementRole(target);
+-          var isButtonLikeRole = role === 'button' || role === 'menuitem';
+-          if (isSpacebarKey && isButtonLikeRole && getElementType(target) !== 'button') {
++          if (isSpacebarKey && isSpaceActivatedRole(target) && getElementType(target) !== 'button') {
+             // Prevent spacebar scrolling the window if using non-native button
+             event.preventDefault();
+           }
+diff -ru a/dist/modules/usePressEvents/PressResponder.js b/dist/modules/usePressEvents/PressResponder.js
+--- a/dist/modules/usePressEvents/PressResponder.js	2026-12-03 12:13:35.142854282 +0530
++++ b/dist/modules/usePressEvents/PressResponder.js	2026-12-03 12:13:35.218918615 +0530
+@@ -61,13 +61,15 @@
+ var getElementType = element => element.tagName.toLowerCase();
+ var isActiveSignal = signal => signal === RESPONDER_ACTIVE_PRESS_START || signal === RESPONDER_ACTIVE_LONG_PRESS_START;
+ var isButtonRole = element => getElementRole(element) === 'button';
++var SPACE_ACTIVATED_ROLES = new Set(['button', 'checkbox', 'radio', 'switch', 'tab']);
++var isSpaceActivatedRole = element => SPACE_ACTIVATED_ROLES.has(getElementRole(element));
+ var isPressStartSignal = signal => signal === RESPONDER_INACTIVE_PRESS_START || signal === RESPONDER_ACTIVE_PRESS_START || signal === RESPONDER_ACTIVE_LONG_PRESS_START;
+ var isTerminalSignal = signal => signal === RESPONDER_TERMINATED || signal === RESPONDER_RELEASE;
+ var isValidKeyPress = event => {
+   var key = event.key,
+     target = event.target;
+   var isSpacebar = key === ' ' || key === 'Spacebar';
+-  var isButtonish = getElementType(target) === 'button' || isButtonRole(target);
++  var isButtonish = getElementType(target) === 'button' || isSpaceActivatedRole(target);
+   return key === 'Enter' || isSpacebar && isButtonish;
+ };
+ var DEFAULT_LONG_PRESS_DELAY_MS = 450; // 500 - 50
+@@ -246,9 +248,7 @@
+             document.addEventListener('keyup', keyupHandler);
+           }
+           var isSpacebarKey = key === ' ' || key === 'Spacebar';
+-          var role = getElementRole(target);
+-          var isButtonLikeRole = role === 'button' || role === 'menuitem';
+-          if (isSpacebarKey && isButtonLikeRole && getElementType(target) !== 'button') {
++          if (isSpacebarKey && isSpaceActivatedRole(target) && getElementType(target) !== 'button') {
+             // Prevent spacebar scrolling the window if using non-native button
+             event.preventDefault();
+           }
